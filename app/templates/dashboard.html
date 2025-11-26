@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#94C2F7">
+  <title>Weather Dashboard</title>
+
+  <!-- Bootstrap CDN -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Only the needed Material Symbol (search) -->
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined&display=swap" rel="stylesheet" />
+
+  <!-- Poppins Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/static/style.css" />
+
+  <!-- Background Image -->
+  <img src="/static/images/BG.png" alt="Weather app background" class="bg-image" />
+
+  <style>
+    /* Hide swipe container on desktop */
+    @media (min-width: 768px) {
+      .swipe-container, .swipe-page {
+        display: block !important;
+      }
+      .desktop-hidden {
+        display: none !important;
+      }
+    }
+    
+    .day-right div:last-child {
+      font-size: 0.8rem;
+    }
+    
+    /* Adjust spacing for better fit */
+    .headline {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    /* Figma-inspired styles */
+    .weather-card {
+      position: relative;
+      width: 366px;
+      height: 74px;
+      margin: 10px auto;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .weather-card-light {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .weather-card-dark {
+      background: rgba(20, 75, 116, 0.3);
+    }
+
+    .weather-card-date {
+      position: absolute;
+      left: 21px;
+      top: 22px;
+      color: white;
+    }
+
+    .weather-card-date .day {
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 14px;
+      letter-spacing: 0.07px;
+      background: transparent;
+      padding: 0;
+      height: auto;
+      display: block;
+      margin: 0;
+    }
+
+    .weather-card-date .date {
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 14px;
+      letter-spacing: 0.07px;
+    }
+
+    .weather-card-condition {
+      position: absolute;
+      left: 159px;
+      top: 31px;
+      color: white;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 12px;
+      letter-spacing: 0.07px;
+    }
+
+    .weather-card-temp {
+      position: absolute;
+      right: 20px;
+      top: 25px;
+      color: white;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 14px;
+      letter-spacing: 0.07px;
+      text-align: right;
+    }
+
+    /* City card styles */
+    .city-card {
+      width: 152px;
+      height: 196px;
+      position: relative;
+      border-radius: 10px;
+      box-shadow: -4px 7px 8.3px rgba(0, 0, 0, 0.13);
+      margin: 10px;
+      display: inline-block;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .city-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .city-card-blue {
+      background: linear-gradient(180deg, #3587C8 0%, #50ADFA 100%);
+      opacity: 0.75;
+    }
+
+    .city-card-dark-blue {
+      background: linear-gradient(180deg, #17669F 0%, #3B93D9 100%);
+      opacity: 0.75;
+    }
+
+    .city-card-navy {
+      background: linear-gradient(180deg, #0F4569 0%, #3889CB 100%);
+      opacity: 0.75;
+    }
+
+    .city-card-light-blue {
+      background: linear-gradient(180deg, #AACCFA 0%, #DBE9FD 100%);
+      opacity: 0.75;
+    }
+
+    .city-card-name {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      width: 100%;
+    }
+
+    .city-card-light-blue .city-card-name,
+    .city-card-light-blue .city-card-weather,
+    .city-card-light-blue .city-card-temp {
+      color: #494A4B;
+    }
+
+    .city-card-weather {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      font-size: 12px;
+      font-weight: 300;
+      text-align: center;
+      width: 100%;
+    }
+
+    .city-card-temp {
+      position: absolute;
+      bottom: 5px;
+      right: 15px;
+      color: white;
+      font-size: 12px;
+      font-weight: 300;
+    }
+
+    /* Most searched cities section */
+    .most-searched {
+      margin: 20px 0;
+    }
+
+    .most-searched-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #494A4B;
+      margin-bottom: 5px;
+    }
+
+    .most-searched-date {
+      font-size: 12px;
+      font-weight: 400;
+      color: #494A4B;
+      margin-bottom: 15px;
+    }
+
+    .city-list {
+      background: white;
+      border-radius: 10px;
+      box-shadow: -4px 8px 27px rgba(0, 0, 0, 0.12);
+      padding: 10px;
+      margin-bottom: 20px;
+      opacity: 0.9;
+    }
+
+    .city-list-item {
+      height: 40px;
+      position: relative;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .city-list-indicator {
+      width: 10px;
+      height: 40px;
+      background: linear-gradient(90deg, #216596 0%, rgba(33, 101, 150, 0.50) 100%);
+      border-radius: 5px;
+      opacity: 0.9;
+    }
+
+    .city-list-name {
+      margin-left: 15px;
+      color: #494A4B;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .city-list-count {
+      margin-left: 15px;
+      margin-top: 5px;
+      color: #494A4B;
+      font-size: 10px;
+      font-weight: 400;
+    }
+
+    /* Sun/weather icon styles */
+    .sun-icon {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto;
+      top: 50px;
+    }
+
+    .sun-center {
+      position: absolute;
+      width: 32px;
+      height: 32px;
+      background: #F9C900;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .sun-ray {
+      position: absolute;
+      background: linear-gradient(180deg, rgba(249, 201, 0, 0.90) 0%, rgba(249, 201, 0, 0.40) 100%);
+    }
+
+    .sun-ray-vertical {
+      width: 16px;
+      height: 33px;
+    }
+
+    .sun-ray-horizontal {
+      width: 33px;
+      height: 16px;
+    }
+
+    .sun-ray-top {
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .sun-ray-bottom {
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .sun-ray-left {
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .sun-ray-right {
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    /* Rain icon styles */
+    .rain-icon {
+      position: relative;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto;
+      top: 50px;
+    }
+
+    .rain-drop {
+      position: absolute;
+      width: 8.74px;
+      height: 13.34px;
+      background: #C0EAF9;
+    }
+
+    .cloud {
+      position: absolute;
+      background: #C8D0D6;
+      width: 72px;
+      height: 42px;
+      border-radius: 20px;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .cloud-light {
+      position: absolute;
+      background: #EDF3F9;
+      width: 80px;
+      height: 46px;
+      border-radius: 23px;
+      top: 5px;
+      left: 40%;
+      transform: translateX(-50%);
+    }
+
+    /* Swipe Container Styles */
+    .swipe-container {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+    }
+
+    .swipe-wrapper {
+      display: flex;
+      transition: transform 0.3s ease;
+      width: 200%; /* Two pages side by side */
+    }
+
+    .swipe-page {
+      width: 50%; /* Each page takes half of the wrapper */
+      flex-shrink: 0;
+      padding: 0 1.2rem;
+    }
+
+    /* Page Indicators */
+    .page-indicators {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 20px 0;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+    }
+
+    .page-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.4);
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .page-indicator.active {
+      background-color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* Refresh button animation */
+    .refresh-spinning {
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Update indicator pulse */
+    .update-pulse {
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.8; }
+      50% { opacity: 1; }
+    }
+
+    /* Loading state for weather sections */
+    .loading {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+
+    /* Mobile - Show swipe interface */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0;
+        width: 100%;
+        max-width: none;
+      }
+      
+      .swipe-page {
+        padding: 0.8rem 1.2rem;
+      }
+      
+      .weather-card {
+        width: 100%;
+      }
+      
+      .city-card {
+        width: 45%;
+        margin: 2.5%;
+      }
+
+      /* Hide desktop version on mobile */
+      .d-none.d-md-block {
+        display: none !important;
+      }
+
+      /* Show page indicators on mobile */
+      .page-indicators {
+        display: flex;
+      }
+    }
+
+    /* Mobile Interface - Default (Mobile First) */
+    .mobile-interface {
+      display: block;
+    }
+
+    .desktop-layout {
+      display: none;
+    }
+
+    /* Desktop Layout Grid */
+    @media (min-width: 769px) {
+      .mobile-interface {
+        display: none;
+      }
+
+      .desktop-layout {
+        display: block;
+      }
+
+      .desktop-weather-section {
+        width: 100%;
+      }
+    }
+
+    /* Desktop - Show grid layout */
+    @media (min-width: 769px) {
+      .page-indicators {
+        display: none !important;
+      }
+
+      .swipe-wrapper {
+        display: block;
+        width: 100%;
+        transform: none !important;
+      }
+
+      .swipe-page {
+        width: 100%;
+        display: block;
+      }
+
+      .swipe-container {
+        overflow: visible;
+      }
+
+      .desktop-hidden {
+        display: none !important;
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 2rem;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      /* Popular cities grid for desktop */
+      .popular-cities-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+
+      .city-card {
+        width: 100% !important;
+        margin: 0 !important;
+      }
+    }
+
+    /* Large Desktop */
+    @media (min-width: 1200px) {
+      .container {
+        max-width: 1400px;
+        padding: 2.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Mobile Swipe Interface -->
+    <div class="mobile-interface">
+      <!-- Search Modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="searchModalLabel">Search City</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <input type="text" class="form-control" id="modalCityInput" placeholder="Enter city name..." autofocus>
+            </div>
+            <div class="d-flex gap-2 mb-2">
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="searchCity('Manila')">Manila</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="searchCity('Tokyo')">Tokyo</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="searchCity('London')">London</button>
+              <button type="button" class="btn btn-outline-primary btn-sm" onclick="searchCity('New York')">New York</button>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-primary" id="searchSubmit">Search</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swipe Container for Mobile -->
+    <div class="swipe-container">
+      <div class="swipe-wrapper" id="swipe-wrapper">
+        
+        <!-- PAGE 1: Main Weather Page -->
+        <div class="swipe-page" id="page-1">
+          <!-- Header -->
+          <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold h4 mb-0" id="greeting">Good Morning</h1>
+              <p class="text-muted mb-0" id="current-date">Monday, 21 July</p>
+              <p class="text-muted small mb-0" id="last-updated" style="font-size: 0.75rem; opacity: 0.8;">
+                Last updated: <span id="update-time">--</span>
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-link p-0" aria-label="Refresh" style="color:inherit;" id="refresh-btn">
+                <span class="material-symbols-outlined" style="font-size: 24px;" id="refresh-icon">refresh</span>
+              </button>
+              <button type="button" class="btn btn-link p-0" aria-label="Search" style="color:inherit;" id="search-btn">
+                <span class="material-symbols-outlined" style="font-size: 28px;">search</span>
+              </button>
+            </div>
+          </header>
+
+          <div id="weather-main-container">
+            <!-- Search Section -->
+            <section class="search-section">
+              <input type="text" class="search-input" id="cityInput" placeholder="Enter city name..." autofocus>
+              <button type="button" class="search-btn" id="main-search-btn">
+                <span class="material-symbols-outlined">search</span> Search
+              </button>
+              <button type="button" class="location-btn" id="locationBtn">
+                <span class="material-symbols-outlined">location_on</span> Current Location
+              </button>
+            </section>
+
+            <!-- Current Weather -->
+            <section class="weather text-center mb-4" aria-label="Current weather" id="current-weather">
+              <div class="mb-3">
+                <img src="/static/images/Sun.svg" loading="lazy" alt="Sunny weather icon" class="main-weather-icon" id="weather-icon" />
+              </div>
+              <h2 class="mb-2" id="city-name">Loading...</h2>
+              <div class="temperature" id="temperature">--°C</div>
+              <div class="description mb-4" id="condition">--</div>
+              <!-- Weather Stats -->
+              <div class="weather-stats-grid">
+                <div class="weather-stat">
+                  <div class="weather-stat-label">Humidity</div>
+                  <div class="weather-value" id="humidity">--%</div>
+                </div>
+                <div class="weather-stat">
+                  <div class="weather-stat-label">Wind</div>
+                  <div class="weather-value" id="wind">-- km/h</div>
+                </div>
+                <div class="weather-stat">
+                  <div class="weather-stat-label">Precipitation</div>
+                  <div class="weather-value" id="precipitation">-- mm</div>
+                </div>
+                <div class="weather-stat">
+                  <div class="weather-stat-label">UV Index</div>
+                  <div class="weather-value" id="uv-index">--</div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Weather Advisory -->
+            <section class="mb-4" aria-label="Weather advisory">
+              <h3 class="headline">Weather Advisory</h3>
+              <div class="advisory">
+                <p class="mb-0">
+                  ⚠️ Warning: Severe thunderstorms expected later today. Stay indoors and avoid travel if possible.
+                </p>
+              </div>
+            </section>
+
+            <!-- Five Day Forecast -->
+            <section aria-label="Five-Day Forecast" class="mb-4">
+              <h3 class="headline">Five-Day Forecast</h3>
+              <div class="forecast" id="forecast-container"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- PAGE 2: Most Searched Cities and Popular Cities -->
+        <div class="swipe-page desktop-hidden" id="page-2">
+          <!-- Header for Page 2 -->
+          <header class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+              <h1 class="fw-bold h4 mb-0">Discover</h1>
+              <p class="text-muted mb-0">Popular locations</p>
+              <p class="text-muted small mb-0" style="font-size: 0.75rem; opacity: 0.8;">
+                Last updated: <span id="update-time-2">--</span>
+              </p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-link p-0" aria-label="Refresh" style="color:inherit;" onclick="document.getElementById('refresh-btn').click()">
+                <span class="material-symbols-outlined" style="font-size: 24px;">refresh</span>
+              </button>
+              <button type="button" class="btn btn-link p-0" aria-label="Search" style="color:inherit;" onclick="document.getElementById('search-btn').click()">
+                <span class="material-symbols-outlined" style="font-size: 28px;">search</span>
+              </button>
+            </div>
+          </header>
+
+          <!-- Most Searched Cities -->
+          <section aria-label="Most Searched Cities" class="mb-4">
+            <h3 class="headline">Most Searched Cities</h3>
+            <p class="text-muted mb-3" id="most-searched-date-2">Wed, 23 July</p>
+            
+            <div class="city-list">
+              <div class="city-list-item" data-city="Quezon City">
+                <div class="city-list-indicator"></div>
+                <div>
+                  <div class="city-list-name">Quezon City</div>
+                  <div class="city-list-count">1,234</div>
+                </div>
+              </div>
+              <div class="city-list-item" data-city="Manila">
+                <div class="city-list-indicator"></div>
+                <div>
+                  <div class="city-list-name">Manila</div>
+                  <div class="city-list-count">987</div>
+                </div>
+              </div>
+              <div class="city-list-item" data-city="Tokyo">
+                <div class="city-list-indicator"></div>
+                <div>
+                  <div class="city-list-name">Tokyo</div>
+                  <div class="city-list-count">654</div>
+                </div>
+              </div>
+              <div class="city-list-item" data-city="London">
+                <div class="city-list-indicator"></div>
+                <div>
+                  <div class="city-list-name">London</div>
+                  <div class="city-list-count">321</div>
+                </div>
+              </div>
+              <div class="city-list-item" data-city="New York">
+                <div class="city-list-indicator"></div>
+                <div>
+                  <div class="city-list-name">New York</div>
+                  <div class="city-list-count">123</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Popular Cities Cards -->
+          <section aria-label="Popular Cities" class="mb-4">
+            <h3 class="headline">Popular Cities</h3>
+            <div class="popular-cities-grid" id="popular-cities-container">
+              <div class="weather-card" data-city="Manila">
+                <div class="sun-icon">
+                  <div class="sun-center"></div>
+                  <div class="sun-ray sun-ray-vertical sun-ray-top"></div>
+                  <div class="sun-ray sun-ray-vertical sun-ray-bottom"></div>
+                  <div class="sun-ray sun-ray-horizontal sun-ray-left"></div>
+                  <div class="sun-ray sun-ray-horizontal sun-ray-right"></div>
+                </div>
+                <div class="city-card-name">Manila</div>
+                <div class="city-card-weather">Sunny</div>
+                <div class="city-card-temp">25°</div>
+              </div>
+              <div class="weather-card" data-city="Tokyo">
+                <div class="rain-icon">
+                  <div class="cloud"></div>
+                  <div class="cloud-light"></div>
+                  <div class="rain-drop" style="left: 20px; top: 40px;"></div>
+                  <div class="rain-drop" style="left: 35px; top: 40px;"></div>
+                  <div class="rain-drop" style="left: 50px; top: 40px;"></div>
+                  <div class="rain-drop" style="left: 27px; top: 55px;"></div>
+                  <div class="rain-drop" style="left: 42px; top: 55px;"></div>
+                </div>
+                <div class="city-card-name">Tokyo</div>
+                <div class="city-card-weather">Rainy</div>
+                <div class="city-card-temp">22°</div>
+              </div>
+              <div class="weather-card" data-city="London">
+                <div class="rain-icon">
+                  <div class="cloud"></div>
+                  <div class="cloud-light"></div>
+                  <div class="rain-drop" style="left: 20px; top: 40px;"></div>
+                  <div class="rain-drop" style="left: 35px; top: 40px;"></div>
+                  <div class="rain-drop" style="left: 50px; top: 40px;"></div>
+                </div>
+                <div class="city-card-name">London</div>
+                <div class="city-card-weather">Drizzle</div>
+                <div class="city-card-temp">18°</div>
+              </div>
+              <div class="weather-card" data-city="New York">
+                <div class="sun-icon">
+                  <div class="sun-center"></div>
+                  <div class="sun-ray sun-ray-vertical sun-ray-top"></div>
+                  <div class="sun-ray sun-ray-vertical sun-ray-bottom"></div>
+                  <div class="sun-ray sun-ray-horizontal sun-ray-left"></div>
+                  <div class="sun-ray sun-ray-horizontal sun-ray-right"></div>
+                </div>
+                <div class="city-card-name">New York</div>
+                <div class="city-card-weather">Sunny</div>
+                <div class="city-card-temp">27°</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </div>
+
+      <!-- Page Indicators (Mobile Only) -->
+      <div class="page-indicators">
+        <div class="page-indicator active" data-page="0"></div>
+        <div class="page-indicator" data-page="1"></div>
+      </div>
+    </div>
+
+    <!-- Desktop Layout -->
+    <div class="desktop-layout">
+      <!-- Main Weather Section (Desktop Left) -->
+      <div class="desktop-weather-section">
+        <!-- Header -->
+        <header class="d-flex justify-content-between align-items-center mb-4">
+          <div>
+            <h1 class="fw-bold h4 mb-0" id="desktop-greeting">Good Morning</h1>
+            <p class="text-muted mb-0" id="desktop-current-date">Monday, 21 July</p>
+            <p class="text-muted small mb-0" id="desktop-last-updated" style="font-size: 0.75rem; opacity: 0.8;">
+              Last updated: <span id="desktop-update-time">--</span>
+            </p>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button type="button" class="btn btn-link p-0" aria-label="Refresh" style="color:inherit;" id="desktop-refresh-btn">
+              <span class="material-symbols-outlined" style="font-size: 24px;" id="desktop-refresh-icon">refresh</span>
+            </button>
+            <button type="button" class="btn btn-link p-0" aria-label="Search" style="color:inherit;" id="desktop-search-btn">
+              <span class="material-symbols-outlined" style="font-size: 28px;">search</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+          <input type="text" class="search-input" id="desktop-cityInput" placeholder="Enter city name..." autofocus>
+          <button type="button" class="search-btn" id="desktop-main-search-btn">
+            <span class="material-symbols-outlined">search</span> Search
+          </button>
+          <button type="button" class="location-btn" id="desktop-locationBtn">
+            <span class="material-symbols-outlined">location_on</span> Current Location
+          </button>
+        </section>
+
+        <!-- Current Weather -->
+        <section class="weather text-center mb-4" aria-label="Current weather" id="desktop-current-weather">
+          <div class="mb-3">
+            <img src="/static/images/Sun.svg" loading="lazy" alt="Sunny weather icon" class="main-weather-icon" id="desktop-weather-icon" />
+          </div>
+          <h2 class="mb-2" id="desktop-city-name">Loading...</h2>
+          <div class="temperature" id="desktop-temperature">--°C</div>
+          <div class="description mb-4" id="desktop-condition">--</div>
+          <!-- Weather Stats -->
+          <div class="weather-stats-grid">
+            <div class="weather-stat">
+              <div class="weather-stat-label">Humidity</div>
+              <div class="weather-value" id="desktop-humidity">--%</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label">Wind</div>
+              <div class="weather-value" id="desktop-wind">-- km/h</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label">Precipitation</div>
+              <div class="weather-value" id="desktop-precipitation">-- mm</div>
+            </div>
+            <div class="weather-stat">
+              <div class="weather-stat-label">UV Index</div>
+              <div class="weather-value" id="desktop-uv-index">--</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weather Advisory -->
+        <section class="mb-4" aria-label="Weather advisory">
+          <h3 class="headline">Weather Advisory</h3>
+          <div class="advisory">
+            <p class="mb-0">
+              ⚠️ Warning: Severe thunderstorms expected later today. Stay indoors and avoid travel if possible.
+            </p>
+          </div>
+        </section>
+
+        <!-- Five Day Forecast -->
+        <section aria-label="Five-Day Forecast" class="mb-4">
+          <h3 class="headline">Five-Day Forecast</h3>
+          <div class="forecast" id="desktop-forecast-container"></div>
+        </section>
+
+        <!-- Most Searched Cities -->
+        <section aria-label="Most Searched Cities" class="most-searched">
+          <h3 class="most-searched-title">Most Searched Cities</h3>
+          <p class="most-searched-date" id="most-searched-date">Wed, 23 July</p>
+
+          <div class="city-list">
+            <div class="city-list-item" data-city="Quezon City">
+              <div class="city-list-indicator"></div>
+              <div>
+                <div class="city-list-name">Quezon City</div>
+                <div class="city-list-count">1,234</div>
+              </div>
+            </div>
+            <div class="city-list-item" data-city="Manila">
+              <div class="city-list-indicator"></div>
+              <div>
+                <div class="city-list-name">Manila</div>
+                <div class="city-list-count">987</div>
+              </div>
+            </div>
+            <div class="city-list-item" data-city="Tokyo">
+              <div class="city-list-indicator"></div>
+              <div>
+                <div class="city-list-name">Tokyo</div>
+                <div class="city-list-count">654</div>
+              </div>
+            </div>
+            <div class="city-list-item" data-city="London">
+              <div class="city-list-indicator"></div>
+              <div>
+                <div class="city-list-name">London</div>
+                <div class="city-list-count">321</div>
+              </div>
+            </div>
+            <div class="city-list-item" data-city="New York">
+              <div class="city-list-indicator"></div>
+              <div>
+                <div class="city-list-name">New York</div>
+                <div class="city-list-count">123</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Popular Cities Cards -->
+        <section aria-label="Popular Cities" class="popular-cities">
+          <h3 class="fw-bold h5 mb-3">Popular Cities</h3>
+          <div class="popular-cities-grid" id="popular-cities-container">
+            <div class="city-card city-card-blue" data-city="Manila">
+              <div class="sun-icon">
+                <div class="sun-center"></div>
+                <div class="sun-ray sun-ray-vertical sun-ray-top"></div>
+                <div class="sun-ray sun-ray-vertical sun-ray-bottom"></div>
+                <div class="sun-ray sun-ray-horizontal sun-ray-left"></div>
+                <div class="sun-ray sun-ray-horizontal sun-ray-right"></div>
+              </div>
+              <div class="city-card-name">Manila</div>
+              <div class="city-card-weather">Sunny</div>
+              <div class="city-card-temp">25°</div>
+            </div>
+            <div class="city-card city-card-dark-blue" data-city="Tokyo">
+              <div class="rain-icon">
+                <div class="cloud"></div>
+                <div class="cloud-light"></div>
+                <div class="rain-drop" style="left: 20px; top: 40px;"></div>
+                <div class="rain-drop" style="left: 35px; top: 40px;"></div>
+                <div class="rain-drop" style="left: 50px; top: 40px;"></div>
+                <div class="rain-drop" style="left: 27px; top: 55px;"></div>
+                <div class="rain-drop" style="left: 42px; top: 55px;"></div>
+              </div>
+              <div class="city-card-name">Tokyo</div>
+              <div class="city-card-weather">Rainy</div>
+              <div class="city-card-temp">22°</div>
+            </div>
+            <div class="city-card city-card-navy" data-city="London">
+              <div class="rain-icon">
+                <div class="cloud"></div>
+                <div class="cloud-light"></div>
+                <div class="rain-drop" style="left: 20px; top: 40px;"></div>
+                <div class="rain-drop" style="left: 35px; top: 40px;"></div>
+                <div class="rain-drop" style="left: 50px; top: 40px;"></div>
+              </div>
+              <div class="city-card-name">London</div>
+              <div class="city-card-weather">Drizzle</div>
+              <div class="city-card-temp">18°</div>
+            </div>
+            <div class="city-card city-card-light-blue" data-city="New York">
+              <div class="sun-icon">
+                <div class="sun-center"></div>
+                <div class="sun-ray sun-ray-vertical sun-ray-top"></div>
+                <div class="sun-ray sun-ray-vertical sun-ray-bottom"></div>
+                <div class="sun-ray sun-ray-horizontal sun-ray-left"></div>
+                <div class="sun-ray sun-ray-horizontal sun-ray-right"></div>
+              </div>
+              <div class="city-card-name">New York</div>
+              <div class="city-card-weather">Sunny</div>
+              <div class="city-card-temp">27°</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  
+  <!-- Custom JavaScript -->
+  <script src="/static/script.js"></script>
+  
+  <!-- Dashboard-specific JavaScript -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Function to update current date in realtime
+      function updateCurrentDate() {
+        const dateOptions = { weekday: 'long', day: 'numeric', month: 'long' };
+        const today = new Date();
+
+        // Update mobile date
+        const currentDateEl = document.getElementById('current-date');
+        if (currentDateEl) {
+          currentDateEl.textContent = today.toLocaleDateString('en-US', dateOptions);
+        }
+
+        // Update desktop date
+        const desktopCurrentDateEl = document.getElementById('desktop-current-date');
+        if (desktopCurrentDateEl) {
+          desktopCurrentDateEl.textContent = today.toLocaleDateString('en-US', dateOptions);
+        }
+
+        // Update most searched dates
+        const mostSearchedDateEl = document.getElementById('most-searched-date');
+        if (mostSearchedDateEl) {
+          mostSearchedDateEl.textContent = today.toLocaleDateString('en-US', {weekday: 'short', day: 'numeric', month: 'long'});
+        }
+
+        const mostSearchedDate2El = document.getElementById('most-searched-date-2');
+        if (mostSearchedDate2El) {
+          mostSearchedDate2El.textContent = today.toLocaleDateString('en-US', {weekday: 'short', day: 'numeric', month: 'long'});
+        }
+      }
+
+      // Function to update greeting based on time
+      function updateGreeting() {
+        const greetingEl = document.getElementById('greeting');
+        const desktopGreetingEl = document.getElementById('desktop-greeting');
+        const hour = new Date().getHours();
+        let greeting = 'Hello';
+        if (hour >= 5 && hour < 12) greeting = 'Good Morning';
+        else if (hour >= 12 && hour < 18) greeting = 'Good Afternoon';
+        else greeting = 'Good Evening';
+
+        if (greetingEl) greetingEl.textContent = greeting;
+        if (desktopGreetingEl) desktopGreetingEl.textContent = greeting;
+      }
+
+      // Initial updates
+      updateCurrentDate();
+      updateGreeting();
+
+      // Update date every hour (3600000 ms)
+      setInterval(updateCurrentDate, 3600000);
+
+      // Update greeting every minute (60000 ms)
+      setInterval(updateGreeting, 60000);
+
+      // Function to get weather icon based on condition
+      function getWeatherIcon(condition) {
+        const iconMap = {
+          'sunny': '/static/images/Weather Icon (Sunny).png',
+          'clear': '/static/images/Sun.svg',
+          'cloudy': '/static/images/Group 38.png',
+          'overcast': '/static/images/Group 38.png',
+          'rainy': '/static/images/Weather icon (rain).png',
+          'rain': '/static/images/Weather icon (rain).png',
+          'drizzle': '/static/images/Weather icon (rain).png',
+          'showers': '/static/images/Weather icon (rain).png',
+          'thunderstorm': '/static/images/Weather icon (thunderstorm).png',
+          'thunder': '/static/images/Weather icon (thunderstorm).png',
+          'partly sunny': '/static/images/Weather_Icon_Partly_sunny.png',
+          'partly cloudy': '/static/images/Weather_Icon_Partly_sunny.png',
+          'patchy': '/static/images/Weather_Icon_Partly_sunny.png'
+        };
+        const lowerCondition = condition.toLowerCase();
+        for (const key in iconMap) {
+          if (lowerCondition.includes(key)) {
+            return iconMap[key];
+          }
+        }
+        return '/static/images/Sun.svg'; // Default icon
+      }
+
+      // Function to format date for forecast
+      function formatDate(dateStr) {
+        const date = new Date(dateStr);
+        const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return {
+          day: days[date.getDay()],
+          date: `${date.getDate()} ${months[date.getMonth()]}`
+        };
+      }
+
+      // Function to fetch and display forecast
+      async function fetchForecast(city = 'Manila') {
+        // Make function globally available
+        window.fetchForecast = fetchForecast;
+        try {
+          const response = await fetch(`/api/forecast/${city}`);
+          const data = await response.json();
+          
+          if (data.error) {
+            console.error('Forecast API error:', data.error);
+            // Fall back to static data
+            loadStaticForecast();
+            return;
+          }
+
+          // Build forecast cards from API data with Figma-inspired design
+          const forecastContainers = [
+            document.getElementById('forecast-container'),
+            document.getElementById('desktop-forecast-container')
+          ].filter(container => container);
+
+          if (data.forecast && data.forecast.length > 0) {
+            const forecastHTML = data.forecast.map((item, index) => {
+              const formatted = formatDate(item.date);
+              const iconSrc = getWeatherIcon(item.condition);
+              const avgTemp = Math.round((item.max_temp + item.min_temp) / 2);
+              
+              return `
+                <div class="weather-card ${index % 2 === 0 ? 'weather-card-light' : 'weather-card-dark'}" aria-label="${formatted.day} forecast">
+                  <div class="weather-card-date">
+                    <div class="day">${formatted.day}</div>
+                    <div class="date">${formatted.date}</div>
+                  </div>
+                  <div class="weather-card-condition">${item.condition}</div>
+                  <div class="weather-card-temp">${avgTemp}°C<br/>${Math.round(item.humidity)}%</div>
+                  <div class="weather-icon-container" style="position: absolute; left: 100px; top: 20px;">
+                    <img src="${iconSrc}" alt="${item.condition} icon" style="width: 40px; height: 40px;" loading="lazy">
+                  </div>
+                </div>
+              `;
+            }).join('');
+
+            // Update all forecast containers
+            forecastContainers.forEach(container => {
+              container.innerHTML = forecastHTML;
+            });
+          } else {
+            loadStaticForecast();
+          }
+
+        } catch (error) {
+          console.error('Error fetching forecast:', error);
+          loadStaticForecast();
+        }
+      }
+
+      // Fallback static forecast data with Figma-inspired design
+      function loadStaticForecast() {
+        const forecastData = [
+          {
+            day: "Mon", date: "22 Jul", 
+            img: "/static/images/Weather icon (thunderstorm).png", 
+            imgAlt: "Thunderstorm icon",
+            desc: "Thunderstorm", temp: "30°C", humidity: "30%"
+          },
+          {
+            day: "Tue", date: "23 Jul", 
+            img: "/static/images/Weather_Icon_Partly_sunny.png", 
+            imgAlt: "Partly sunny icon",
+            desc: "Partly Sunny", temp: "31°C", humidity: "35%"
+          },
+          {
+            day: "Wed", date: "24 Jul", 
+            img: "/static/images/Weather icon (rain).png", 
+            imgAlt: "Rainy icon",
+            desc: "Rainy", temp: "29°C", humidity: "40%"
+          },
+          {
+            day: "Thu", date: "25 Jul", 
+            img: "/static/images/Weather Icon (Sunny).png", 
+            imgAlt: "Sunny icon",
+            desc: "Sunny", temp: "32°C", humidity: "25%"
+          },
+          {
+            day: "Fri", date: "26 Jul", 
+            img: "/static/images/Group 38.png", 
+            imgAlt: "Cloudy icon",
+            desc: "Cloudy", temp: "28°C", humidity: "50%"
+          }
+        ];
+
+        // Build forecast cards with Figma-inspired design
+        const forecastHTML = forecastData.map((item, index) => `
+          <div class="weather-card ${index % 2 === 0 ? 'weather-card-light' : 'weather-card-dark'}" aria-label="${item.day} forecast">
+            <div class="weather-card-date">
+              <div class="day">${item.day}</div>
+              <div class="date">${item.date}</div>
+            </div>
+            <div class="weather-card-condition">${item.desc}</div>
+            <div class="weather-card-temp">${item.temp}<br/>${item.humidity}</div>
+            <div class="weather-icon-container" style="position: absolute; left: 100px; top: 20px;">
+              <img src="${item.img}" alt="${item.imgAlt}" style="width: 40px; height: 40px;" loading="lazy">
+            </div>
+          </div>
+        `).join('');
+
+        // Update all forecast containers
+        const forecastContainers = [
+          document.getElementById('forecast-container'),
+          document.getElementById('desktop-forecast-container')
+        ].filter(container => container);
+
+        forecastContainers.forEach(container => {
+          container.innerHTML = forecastHTML;
+        });
+      }
+      
+      // Load initial forecast data
+      fetchForecast();
+
+      // Add search functionality
+      const searchButton = document.getElementById('search-btn');
+      const modalCityInput = document.getElementById('modalCityInput');
+      const mainCityInput = document.getElementById('cityInput');
+      const searchSubmit = document.getElementById('searchSubmit');
+      const searchModal = new bootstrap.Modal(document.getElementById('searchModal'));
+
+      // Open search modal
+      searchButton.addEventListener('click', function() {
+        searchModal.show();
+        setTimeout(() => modalCityInput.focus(), 500);
+      });
+
+      // Search function - use external script's getWeatherData
+      window.searchCity = function(city) {
+        if (city && city.trim()) {
+          const cityName = city.trim();
+          if (window.getWeatherData) {
+            window.getWeatherData(cityName);
+          }
+          fetchForecast(cityName);
+          searchModal.hide();
+          modalCityInput.value = '';
+          mainCityInput.value = '';
+        }
+      };
+
+      // Handle search submit
+      searchSubmit.addEventListener('click', function() {
+        const city = modalCityInput.value.trim();
+        if (city) {
+          searchCity(city);
+        }
+      });
+
+      // Handle Enter key in modal search input
+      modalCityInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          const city = modalCityInput.value.trim();
+          if (city) {
+            searchCity(city);
+          }
+        }
+      });
+
+      // Handle Enter key in main search input
+      mainCityInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          const city = mainCityInput.value.trim();
+          if (city) {
+            searchCity(city);
+          }
+        }
+      });
+
+      // Handle main search button click
+      const mainSearchBtn = document.getElementById('main-search-btn');
+      if (mainSearchBtn) {
+        mainSearchBtn.addEventListener('click', function() {
+          const city = mainCityInput.value.trim();
+          if (city) {
+            searchCity(city);
+          }
+        });
+      }
+
+      // Add click handlers for city cards
+      const cityCards = document.querySelectorAll('.city-card');
+      cityCards.forEach(card => {
+        card.addEventListener('click', function() {
+          const cityName = this.getAttribute('data-city');
+          if (cityName) {
+            searchCity(cityName);
+          }
+        });
+      });
+      
+      // Add click handlers for city list items
+      const cityListItems = document.querySelectorAll('.city-list-item');
+      cityListItems.forEach(item => {
+        item.addEventListener('click', function() {
+          const cityName = this.getAttribute('data-city');
+          if (cityName) {
+            searchCity(cityName);
+          }
+        });
+      });
+
+      // Function to update weather icons based on condition
+      function updateWeatherIcons() {
+        // This function could be expanded to dynamically update the sun/rain icons
+        // based on the current weather conditions
+        const sunIcons = document.querySelectorAll('.sun-icon');
+        const rainIcons = document.querySelectorAll('.rain-icon');
+        
+        // Example: Hide/show appropriate icons based on time of day or weather
+        if (hour >= 18 || hour < 6) {
+          // Night time - could modify sun icons to moon icons
+          sunIcons.forEach(icon => {
+            const sunCenter = icon.querySelector('.sun-center');
+            if (sunCenter) {
+              sunCenter.style.background = '#E0E0E0'; // Make the sun silver like the moon
+            }
+          });
+        }
+      }
+      
+      // Call the function to update icons
+      updateWeatherIcons();
+
+      // Real-time Update Functionality
+      let currentCity = 'Manila'; // Track current city (matches script.js default)
+      let updateInterval;
+      let greetingInterval;
+      
+      // Function to update the timestamp
+      function updateTimestamp() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+          hour: '2-digit', 
+          minute: '2-digit',
+          hour12: true 
+        });
+        
+        // Update timestamp on both pages
+        const updateTimeElements = ['update-time', 'update-time-2'];
+        updateTimeElements.forEach(id => {
+          const updateTimeEl = document.getElementById(id);
+          if (updateTimeEl) {
+            updateTimeEl.textContent = timeString;
+            updateTimeEl.classList.add('update-pulse');
+            setTimeout(() => updateTimeEl.classList.remove('update-pulse'), 2000);
+          }
+        });
+      }
+      
+      // Function to update greeting in real-time
+      function updateGreeting() {
+        const now = new Date();
+        const hour = now.getHours();
+        const greetingEl = document.getElementById('greeting');
+        
+        let greeting = 'Hello';
+        if (hour >= 5 && hour < 12) greeting = 'Good Morning';
+        else if (hour >= 12 && hour < 18) greeting = 'Good Afternoon';
+        else greeting = 'Good Evening';
+        
+        if (greetingEl && greetingEl.textContent !== greeting) {
+          greetingEl.textContent = greeting;
+          greetingEl.classList.add('update-pulse');
+          setTimeout(() => greetingEl.classList.remove('update-pulse'), 2000);
+        }
+      }
+      
+      // Function to show loading state
+      function setLoadingState(isLoading) {
+        const refreshIcon = document.getElementById('refresh-icon');
+        const currentWeather = document.getElementById('current-weather');
+        const forecastContainer = document.getElementById('forecast-container');
+        
+        if (isLoading) {
+          refreshIcon.classList.add('refresh-spinning');
+          currentWeather.classList.add('loading');
+          forecastContainer.classList.add('loading');
+        } else {
+          refreshIcon.classList.remove('refresh-spinning');
+          currentWeather.classList.remove('loading');
+          forecastContainer.classList.remove('loading');
+        }
+      }
+      
+      // Function to refresh weather data
+      async function refreshWeatherData(city = currentCity) {
+        try {
+          setLoadingState(true);
+          
+          // Update current weather if external script is available
+          if (window.getWeatherData) {
+            await window.getWeatherData(city);
+          } else {
+            // Fallback if script.js is not loaded
+            await fetchForecast(city);
+          }
+          
+          // Update timestamp (after a short delay to let the weather data load)
+          setTimeout(() => {
+            updateTimestamp();
+          }, 500);
+          
+          console.log(`Weather data refreshed for ${city}`);
+          
+        } catch (error) {
+          console.error('Error refreshing weather data:', error);
+        } finally {
+          setLoadingState(false);
+        }
+      }
+      
+      // Function to start auto-refresh
+      function startAutoRefresh() {
+        // Clear existing intervals
+        if (updateInterval) clearInterval(updateInterval);
+        if (greetingInterval) clearInterval(greetingInterval);
+        
+        // Auto-refresh weather data every 5 minutes (300000ms)
+        updateInterval = setInterval(() => {
+          refreshWeatherData();
+        }, 300000); // 5 minutes
+        
+        // Update greeting every minute
+        greetingInterval = setInterval(() => {
+          updateGreeting();
+        }, 60000); // 1 minute
+        
+        console.log('Auto-refresh started - Weather updates every 5 minutes');
+      }
+      
+      // Function to stop auto-refresh (useful for when app is not visible)
+      function stopAutoRefresh() {
+        if (updateInterval) {
+          clearInterval(updateInterval);
+          updateInterval = null;
+        }
+        if (greetingInterval) {
+          clearInterval(greetingInterval);
+          greetingInterval = null;
+        }
+        console.log('Auto-refresh stopped');
+      }
+      
+      // Enhanced search function that updates current city
+      const originalSearchCity = window.searchCity;
+      window.searchCity = function(city) {
+        if (city && city.trim()) {
+          currentCity = city.trim();
+          if (originalSearchCity) {
+            originalSearchCity(city);
+          } else {
+            // Use the external script's getWeatherData function
+            if (window.getWeatherData) {
+              window.getWeatherData(currentCity);
+            } else {
+              // Fallback for forecast only
+              fetchForecast(currentCity);
+            }
+          }
+          // Update timestamp after a short delay
+          setTimeout(() => {
+            updateTimestamp();
+          }, 500);
+        }
+      };
+      
+      // Manual refresh button handler
+      const refreshBtn = document.getElementById('refresh-btn');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+          refreshWeatherData();
+        });
+      }
+      
+      // Page visibility API to pause/resume updates when tab is not visible
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAutoRefresh();
+        } else {
+          startAutoRefresh();
+          // Refresh immediately when tab becomes visible
+          setTimeout(() => refreshWeatherData(), 1000);
+        }
+      });
+      
+      // Initialize real-time features (wait for script.js to load first)
+      function initializeRealTimeFeatures() {
+        updateTimestamp();
+        updateGreeting();
+        startAutoRefresh();
+      }
+      
+      // Wait for script.js to initialize weather data first
+      if (window.getWeatherData) {
+        initializeRealTimeFeatures();
+      } else {
+        // Wait for script.js to load
+        const checkForScript = setInterval(() => {
+          if (window.getWeatherData) {
+            clearInterval(checkForScript);
+            setTimeout(initializeRealTimeFeatures, 1000); // Give it a second to finish initial load
+          }
+        }, 100);
+        
+        // Fallback timeout in case script.js doesn't load
+        setTimeout(() => {
+          clearInterval(checkForScript);
+          initializeRealTimeFeatures();
+        }, 5000);
+      }
+
+      // Swipe Navigation for Mobile
+      let currentPage = 0;
+      const totalPages = 2;
+      const swipeWrapper = document.getElementById('swipe-wrapper');
+      const pageIndicators = document.querySelectorAll('.page-indicator');
+      
+      // Touch variables
+      let startX = 0;
+      let currentX = 0;
+      let isDragging = false;
+      let startTime = 0;
+      
+      // Function to update page indicators
+      function updatePageIndicators() {
+        pageIndicators.forEach((indicator, index) => {
+          indicator.classList.toggle('active', index === currentPage);
+        });
+      }
+      
+      // Function to go to specific page
+      function goToPage(pageIndex) {
+        if (pageIndex < 0 || pageIndex >= totalPages) return;
+        
+        currentPage = pageIndex;
+        const translateX = -currentPage * 50; // 50% per page
+        swipeWrapper.style.transform = `translateX(${translateX}%)`;
+        updatePageIndicators();
+      }
+      
+      // Touch event handlers
+      function handleTouchStart(e) {
+        if (window.innerWidth > 768) return; // Desktop - no swipe
+
+        startX = e.touches[0].clientX;
+        currentX = startX;
+        isDragging = true;
+        startTime = Date.now();
+
+        // Remove transition for smooth dragging
+        swipeWrapper.style.transition = 'none';
+      }
+
+      function handleTouchMove(e) {
+        if (!isDragging || window.innerWidth > 768) return;
+
+        e.preventDefault(); // Prevent scrolling
+        currentX = e.touches[0].clientX;
+        const deltaX = currentX - startX;
+        const currentTranslate = -currentPage * 50;
+        const containerWidth = swipeContainer.offsetWidth;
+        const newTranslate = currentTranslate + (deltaX / containerWidth) * 50;
+
+        // Limit the translation to prevent over-swiping
+        const maxTranslate = 0;
+        const minTranslate = -(totalPages - 1) * 50;
+        const clampedTranslate = Math.max(minTranslate, Math.min(maxTranslate, newTranslate));
+
+        swipeWrapper.style.transform = `translateX(${clampedTranslate}%)`;
+      }
+
+      function handleTouchEnd(e) {
+        if (!isDragging || window.innerWidth > 768) return;
+
+        isDragging = false;
+        const deltaX = currentX - startX;
+        const deltaTime = Date.now() - startTime;
+        const velocity = Math.abs(deltaX) / deltaTime;
+
+        // Restore transition
+        swipeWrapper.style.transition = 'transform 0.3s ease';
+
+        // Determine if swipe was significant enough
+        const containerWidth = swipeContainer.offsetWidth;
+        const threshold = containerWidth * 0.2; // 20% of container width
+        const isQuickSwipe = velocity > 0.5 && Math.abs(deltaX) > 50;
+        
+        if (Math.abs(deltaX) > threshold || isQuickSwipe) {
+          if (deltaX > 0 && currentPage > 0) {
+            // Swipe right - go to previous page
+            goToPage(currentPage - 1);
+          } else if (deltaX < 0 && currentPage < totalPages - 1) {
+            // Swipe left - go to next page
+            goToPage(currentPage + 1);
+          } else {
+            // Not enough swipe - return to current page
+            goToPage(currentPage);
+          }
+        } else {
+          // Return to current page
+          goToPage(currentPage);
+        }
+      }
+      
+      // Add touch event listeners
+      const swipeContainer = document.querySelector('.swipe-container');
+      if (swipeContainer) {
+        swipeContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+        swipeContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+        swipeContainer.addEventListener('touchend', handleTouchEnd, { passive: false });
+      }
+      
+      // Page indicator click handlers
+      pageIndicators.forEach((indicator, index) => {
+        indicator.addEventListener('click', () => {
+          goToPage(index);
+        });
+      });
+      
+      // Handle window resize - reset to page 1 on desktop
+      window.addEventListener('resize', () => {
+        if (window.innerWidth > 768) {
+          // Desktop mode - reset swipe wrapper
+          swipeWrapper.style.transform = 'translateX(0%)';
+          swipeWrapper.style.transition = 'transform 0.3s ease';
+        } else {
+          // Mobile mode - ensure we're on the correct page
+          goToPage(currentPage);
+        }
+      });
+      
+      // Initialize page indicators
+      updatePageIndicators();
+    });
+  </script>
+</body>
+</html>
